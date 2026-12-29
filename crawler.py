@@ -37,12 +37,14 @@ class Crawler:
     bad_url_prefix = '->Bad Url '
     found_string_prefix = '->Found '
     found_flname_prefix = '->Saved '
+    case_insensitive = False
 
     def __init__(self, save_dir, start_url, find_flname_set, find_string_set, chunk_size, conn_timeout, default_delay,
-                 user_agent):
+                 user_agent, case_insensitive=False):
         logger.info('->Starting RERP')
         Crawler.rerp.fetch(start_url + '/robots.txt')
         Crawler.user_agent = user_agent
+        Crawler.case_insensitive = bool(case_insensitive)
         delay = Crawler.rerp.get_crawl_delay(Crawler.user_agent)
         Crawler.conn_timeout = conn_timeout
         if delay is None:
@@ -125,11 +127,13 @@ class Crawler:
             if 'html' in type_of_page:  # web page
                 soup = BeautifulSoup(page.content, "html.parser")  # parse the content of page
                 text = soup.text
+                search_text = text.lower() if Crawler.case_insensitive and text is not None else text
                 for string in Crawler.find_string_set:
                     if Crawler.stop_request:  # if stop is requested by user
                         return
                     str_url = string + ' ' + page_url
-                    if text is not None and string in text:
+                    needle = string.lower() if Crawler.case_insensitive else string
+                    if search_text is not None and needle in search_text:
                         Crawler.found_string_set.add(str_url)
                         logger.debug('%s %s %s' % (Crawler.found_string_prefix, string, page_url))
                 for a_tag_content in soup.find_all('a'):
@@ -147,11 +151,13 @@ class Crawler:
                 not_html = True
         if not_html:
             f_name = page_url.split('/')[-1]
+            search_f_name = f_name.lower() if Crawler.case_insensitive else f_name
             download_file = False
             for string in Crawler.find_flname_set:
                 if Crawler.stop_request:
                     break
-                if string in f_name:
+                needle = string.lower() if Crawler.case_insensitive else string
+                if needle in search_f_name:
                     download_file = True
                     break
             if download_file:

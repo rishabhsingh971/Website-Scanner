@@ -51,6 +51,7 @@ python main.py
 - **User Agent** - name of bot (will be used to find if sites gives access to user or not as per robots.txt)
 - **Search String** - search string in a webpage
 - **Search File** - search in file name of files stored on website
+- **Case Insensitive Search** - when checked, strings and file names are matched regardless of letter case (unchecked keeps the original case-sensitive behaviour)
 - **Chunk Size** - chunk of data requested per iteration when files are downloading given that site supports resume header
 - **Connection Timeout** - if no response is received from website within this time, timeout error will be raised
 - **Default Delay** - if website defines no rule for crawling time delay(in robots.txt), default delay given will be used
@@ -79,7 +80,6 @@ Website Scanner comprises of following files:-
 ## Future
 - Command Line Interface support.
 - Help and usage file.
-- Option to select type of search case sensitive or insensitive.
 - Option to only store links of searched file, not download automatically.
 - Option to pause/resume/stop file download.
 - Option to recheck invalid urls.

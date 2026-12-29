@@ -41,6 +41,7 @@ class MainMenu(tk.Tk):
         self.cFiles = CrawlerFiles()
         self.total_time = 0
         self.download = tk.IntVar()
+        self.case_insensitive = tk.IntVar()
         #  configuring rows and cols of window to change size if window size is changed
         self.rowconfigure(4, weight=1)
         self.columnconfigure(0, weight=1)
@@ -97,6 +98,9 @@ class MainMenu(tk.Tk):
         cb = tk.Checkbutton(lb_frame, text="Download Found Files?", font=lbl_font, command=self.download_file,
                             variable=self.download)
         cb.grid(row=2, column=3, columnspan=2)
+        cb_ci = tk.Checkbutton(lb_frame, text="Case Insensitive Search?", font=lbl_font,
+                               variable=self.case_insensitive)
+        cb_ci.grid(row=3, column=0, columnspan=5)
         # Spinbox
         self.chunk_size_sb = tk.Spinbox(sb_frame, from_=min_cs, to=max_cs, increment=1024, wrap=True, width=8,
                                         font=sbx_font, textvariable=self.chunk_size, state='disable')
@@ -179,7 +183,7 @@ class MainMenu(tk.Tk):
             self.cFiles.started()
             par = (self.save_dir.get(), self.start_url.get(), self.find_flname_set, self.find_string_set,
                    int(self.chunk_size.get()), float(self.conn_timeout.get()), float(self.default_delay.get()),
-                   self.usr_agent.get())
+                   self.usr_agent.get(), self.case_insensitive.get())
             ch = WebsiteScanner(int(self.num_crawlers.get()), self.total_time)
             ch.init_logger(self.cFiles.paths[self.cFiles.log_file])
             self.total_time = ch.start_crawl(*par)
@@ -234,6 +238,9 @@ class MainMenu(tk.Tk):
             self.usr_agent.set(config_file_list[idx])
             idx += 1
             self.total_time = config_file_list[idx]
+            idx += 1
+            if idx < len(config_file_list):
+                self.case_insensitive.set(config_file_list[idx])
             logger.info('Done Loading data from Save Directory')
         except Exception as e:
             logger.exception('Error in loading config file - ' + e)
@@ -311,6 +318,7 @@ class MainMenu(tk.Tk):
         config_file_list.append(self.num_crawlers.get())
         config_file_list.append(self.usr_agent.get())
         config_file_list.append(self.total_time)
+        config_file_list.append(self.case_insensitive.get())
         self.cFiles.set_file_data(self.cFiles.config_file, config_file_list)
 
     def add_to_listbox(self, choice):
